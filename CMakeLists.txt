@@ -1,62 +1,65 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.22)
 project(rviz_lighting)
 
-add_compile_options(-std=c++11)
-
-find_package(catkin REQUIRED COMPONENTS
-  rviz
-)
-
-## This plugin includes Qt widgets, so we must include Qt.
-## We'll use the version that rviz used so they are compatible.
-if(rviz_QT_VERSION VERSION_LESS "5")
-  message(STATUS "Using Qt4 based on the rviz_QT_VERSION: ${rviz_QT_VERSION}")
-  find_package(Qt4 ${rviz_QT_VERSION} EXACT REQUIRED QtCore QtGui)
-  ## pull in all required include dirs, define QT_LIBRARIES, etc.
-  include(${QT_USE_FILE})
-else()
-  message(STATUS "Using Qt5 based on the rviz_QT_VERSION: ${rviz_QT_VERSION}")
-  find_package(Qt5 ${rviz_QT_VERSION} EXACT REQUIRED Core Widgets)
-  ## make target_link_libraries(${QT_LIBRARIES}) pull in all required dependencies
-  set(QT_LIBRARIES Qt5::Widgets)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-catkin_package(
-)
+# 1. Find Dependencies
+find_package(ament_cmake REQUIRED)
+find_package(rviz_common REQUIRED)
+find_package(rviz_rendering REQUIRED)
+find_package(pluginlib REQUIRED)
+# 2. Find Qt (ROS 2 Humble+ uses Qt5, older versions use Qt5)
+find_package(Qt5 REQUIRED COMPONENTS Core Widgets)
+set(QT_LIBRARIES Qt5::Widgets)
+# 3. Handle Qt MOC files automatically
+set(CMAKE_AUTOMOC ON)
 
-include_directories(
-  ${catkin_INCLUDE_DIRS}
-)
-
-if(rviz_QT_VERSION VERSION_LESS "5")
-qt4_wrap_cpp(MOC_FILES
-  src/AmbientLightDisplay.h
-  src/LightDisplay.h
-  )
-else()
-qt5_wrap_cpp(MOC_FILES
-  src/AmbientLightDisplay.h
-  src/LightDisplay.h
-  )
-endif()
-
-add_library(${PROJECT_NAME}
-  src/AmbientLightDisplay.h
+# 4. Define the library
+add_library(${PROJECT_NAME} SHARED
   src/AmbientLightDisplay.cpp
-  src/LightDisplay.h
+  src/AmbientLightDisplay.hpp
   src/LightDisplay.cpp
-  src/LightVisual.h
+  src/LightDisplay.hpp
   src/LightVisual.cpp
-  ${MOC_FILES}
+  src/LightVisual.hpp
 )
+target_compile_options(${PROJECT_NAME} PUBLIC ${rviz_ogre_vendor_CXX_FLAGS})
 
 target_link_libraries(${PROJECT_NAME}
-  ${catkin_LIBRARIES}
+  rviz_common::rviz_common
+  rviz_rendering::rviz_rendering
   ${QT_LIBRARIES}
 )
 
-# install
-install(FILES
-  plugin_description.xml
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+# 6. Include directories (Ament handles most of this via target_link_libraries)
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
 )
+
+# 7. Plugin Registration
+# This replaces the manual install(FILES ...) for the XML in many cases,
+# though we still need to install the file.
+pluginlib_export_plugin_description_file(rviz_common plugin_description.xml)
+
+# 8. Install
+install(TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+
+install(FILES plugin_description.xml
+  DESTINATION share/${PROJECT_NAME}
+)
+
+install(DIRECTORY launch config
+  DESTINATION share/${PROJECT_NAME}
+)
+
+ament_package()

@@ -8,67 +8,44 @@
  *  @author Terry Welsh (terence.m.welsh@nasa.gov)
  */
 
-#include "AmbientLightDisplay.h"
-#include <rviz/properties/color_property.h>
-#include <rviz/display_context.h>
-#include <OGRE/OgreSceneManager.h>
+#include "AmbientLightDisplay.hpp"
+#include <rviz_common/properties/color_property.hpp>
+// #include <rviz_common/display_context.hpp>
+// #include <OGRE/OgreColourValue.h>
 
+namespace rviz_lighting {
 
-namespace rviz_lighting
-{
+using namespace rviz_common;
 
-using namespace rviz;
-
-
-AmbientLightDisplay::AmbientLightDisplay()
-  : Display()
-{
-  color_property_ = new ColorProperty( "Color", QColor( 100, 100, 100 ),
-                                             "Color of ambient light.",
-                                             this, SLOT( updateColor() ));
+AmbientLightDisplay::AmbientLightDisplay() : Display() {
+  color_property_ = new rviz_common::properties::ColorProperty(
+      "Color", QColor(100, 100, 100), "Color of ambient light.", this,
+      SLOT(updateColor()));
 }
 
-AmbientLightDisplay::~AmbientLightDisplay()
-{
-}
+AmbientLightDisplay::~AmbientLightDisplay() {}
 
-void AmbientLightDisplay::onInitialize()
-{
-  Display::onInitialize();
-}
+void AmbientLightDisplay::onInitialize() { Display::onInitialize(); }
 
-void AmbientLightDisplay::onEnable()
-{
-  updateColor();
-}
+void AmbientLightDisplay::onEnable() { updateColor(); }
 
-void AmbientLightDisplay::onDisable()
-{
-  updateColor();
-}
+void AmbientLightDisplay::onDisable() { updateColor(); }
 
-void AmbientLightDisplay::reset()
-{
-  Display::reset();
-}
+void AmbientLightDisplay::reset() { Display::reset(); }
 
-void AmbientLightDisplay::updateColor()
-{
-  if (isEnabled())
-  {
+void AmbientLightDisplay::updateColor() {
+  if (isEnabled()) {
     Ogre::ColourValue color = color_property_->getOgreColor();
-    context_->getSceneManager()->setAmbientLight(Ogre::ColourValue(color.r, color.g, color.b));
-  }
-  else
-  {
-    context_->getSceneManager()->setAmbientLight(Ogre::ColourValue(0.0f, 0.0f, 0.0f));
+    // context_->getSceneManager()->setAmbientLight(Ogre::ColourValue(color.r,
+    // color.g, color.b));
+  } else {
+    // context_->getSceneManager()->setAmbientLight(Ogre::ColourValue(0.0f,
+    // 0.0f, 0.0f));
   }
 }
-
 
 } // end namespace rviz_lighting
 
-
 // This must be in the global scope, outside our package's namespace.
-#include <pluginlib/class_list_macros.h>
-PLUGINLIB_EXPORT_CLASS(rviz_lighting::AmbientLightDisplay, rviz::Display )
+#include <pluginlib/class_list_macros.hpp>
+PLUGINLIB_EXPORT_CLASS(rviz_lighting::AmbientLightDisplay, rviz_common::Display)

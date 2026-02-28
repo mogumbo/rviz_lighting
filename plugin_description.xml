@@ -1,14 +1,14 @@
-<library path="lib/librviz_lighting">
+<library path="rviz_lighting">
   <class name="rviz_lighting/AmbientLight"
          type="rviz_lighting::AmbientLightDisplay"
-         base_class_type="rviz::Display">
+         base_class_type="rviz_common::Display">
     <description>
       Set the ambient light value for the scene.
     </description>
   </class>
   <class name="rviz_lighting/Light"
          type="rviz_lighting::LightDisplay"
-         base_class_type="rviz::Display">
+         base_class_type="rviz_common::Display">
     <description>
       Add a directional, point, or spot light to the scene.
     </description>
