@@ -10,18 +10,15 @@
 
 #ifndef AMBIENT_LIGHT_DISPLAY_H
 #define AMBIENT_LIGHT_DISPLAY_H
+#include <OgreQuaternion.h>
+#include <OgreVector.h>
+#include <rviz_common/display.hpp>
 
-#include <rviz/display.h>
-
-
-namespace rviz
-{
+namespace rviz_common::properties {
 class ColorProperty;
 }
 
-namespace rviz_lighting
-{
-
+namespace rviz_lighting {
 
 /**
  * \class AmbientLightDisplay
@@ -29,31 +26,29 @@ namespace rviz_lighting
  *
  * \todo: make it so you can add only one AmbientLight to an rviz config
  */
-class AmbientLightDisplay : public rviz::Display
-{
-Q_OBJECT
+class AmbientLightDisplay : public rviz_common::Display {
+  Q_OBJECT
 public:
   // RViz requires plugins to use default constructor with no arguments
   AmbientLightDisplay();
-  virtual ~AmbientLightDisplay();
+  ~AmbientLightDisplay();
 
 protected:
-  virtual void onInitialize() override;
+  void onInitialize() override;
 
-  virtual void onEnable() override;
+  void onEnable() override;
 
-  virtual void onDisable() override;
+  void onDisable() override;
 
-  virtual void reset() override;
+  void reset() override;
 
 private Q_SLOTS:
   void updateColor();
 
 private:
   // User-editable property variables
-  rviz::ColorProperty* color_property_;
+  rviz_common::properties::ColorProperty *color_property_;
 };
-
 
 } // end namespace rviz_lighting
 

@@ -7,68 +7,57 @@
  *
  *  @author Terry Welsh (terence.m.welsh@nasa.gov)
  */
+// clang-format off
+#include <rclcpp/rclcpp.hpp>
+#include <OgreSceneManager.h>
+#include <OgreLight.h>
 
-#include <OGRE/OgreSceneManager.h>
-#include "LightVisual.h"
+#include "LightVisual.hpp"
+// clang-format on
 
+namespace rviz_lighting {
 
-namespace rviz_lighting
-{
-
-
-LightVisual::LightVisual( Ogre::SceneManager* scene_manager, Ogre::SceneNode* parent_node )
-{
+LightVisual::LightVisual(Ogre::SceneManager *scene_manager = nullptr,
+                         Ogre::SceneNode *parent_node = nullptr) {
   scene_manager_ = scene_manager;
-
-  light_ = scene_manager_->createLight();
-  light_->setType( Ogre::Light::LT_DIRECTIONAL );
-  // Initial values for color, direction, position, and other things are set when their respective slots get called
+  if (scene_manager_) {
+    // Generate a unique name to avoid Ogre duplicate resource crash
+    static int light_counter = 0;
+    std::string light_name = "RvizLight_" + std::to_string(light_counter++);
+    light_ = scene_manager_->createLight(light_name);
+  }
 }
 
-LightVisual::~LightVisual()
-{
-  scene_manager_->destroyLight(light_);
-}
+LightVisual::~LightVisual() { scene_manager_->destroyLight(light_); }
 
-void LightVisual::setEnabled(bool enabled)
-{
-  light_->setVisible(enabled);
-}
+void LightVisual::setEnabled(bool enabled) { light_->setVisible(enabled); }
 
-void LightVisual::setLightType(int type)
-{
+void LightVisual::setLightType(int type) {
   light_->setType(Ogre::Light::LightTypes(type));
 }
 
-void LightVisual::setDiffuseColor(float r, float g, float b)
-{
+void LightVisual::setDiffuseColor(float r, float g, float b) {
   light_->setDiffuseColour(r, g, b);
 }
 
-void LightVisual::setSpecularColor(float r, float g, float b)
-{
+void LightVisual::setSpecularColor(float r, float g, float b) {
   light_->setSpecularColour(r, g, b);
 }
 
-void LightVisual::setDirection(const Ogre::Vector3& dir)
-{
+void LightVisual::setDirection(const Ogre::Vector3 &dir) {
   light_->setDirection(dir);
 }
 
-void LightVisual::setPosition(const Ogre::Vector3& pos)
-{
+void LightVisual::setPosition(const Ogre::Vector3 &pos) {
   light_->setPosition(pos);
 }
 
-void LightVisual::setOuterAngle(float angle)
-{
+void LightVisual::setOuterAngle(float angle) {
   light_->setSpotlightOuterAngle(Ogre::Radian(angle));
 }
 
-void LightVisual::setFalloff(float falloff)
-{
+void LightVisual::setFalloff(float falloff) {
   light_->setSpotlightFalloff(falloff);
 }
-
 
 } // end namespace rviz_lighting

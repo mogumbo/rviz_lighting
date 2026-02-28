@@ -11,17 +11,13 @@
 #ifndef LIGHT_VISUAL_H
 #define LIGHT_VISUAL_H
 
+// namespace Ogre {
+// class Light;
+// class Quaternion;
+// class Vector3;
+// } // namespace Ogre
 
-namespace Ogre
-{
-class Light;
-class Quaternion;
-class Vector3;
-}
-
-namespace rviz_lighting
-{
-
+namespace rviz_lighting {
 
 // This class represents a light in the scene
 /**
@@ -33,10 +29,9 @@ namespace rviz_lighting
  * cause RViz to crash, so it would take some work. Stencil shadows work better,
  * but they aren't the best option for most scenes.
  */
-class LightVisual
-{
+class LightVisual {
 public:
-  LightVisual( Ogre::SceneManager* scene_manager, Ogre::SceneNode* parent_node );
+  LightVisual(Ogre::SceneManager *scene_manager, Ogre::SceneNode *parent_node);
 
   virtual ~LightVisual();
 
@@ -44,18 +39,17 @@ public:
   void setLightType(int type);
   void setDiffuseColor(float r, float g, float b);
   void setSpecularColor(float r, float g, float b);
-  void setDirection(const Ogre::Vector3& dir);
-  void setPosition(const Ogre::Vector3& pos);
+  void setDirection(const Ogre::Vector3 &dir);
+  void setPosition(const Ogre::Vector3 &pos);
   void setOuterAngle(float angle);
   void setFalloff(float falloff);
 
 private:
   // The SceneManager, saved here so it can destroy the light_ in the destructor
-  Ogre::SceneManager* scene_manager_;
+  Ogre::SceneManager *scene_manager_;
 
-  Ogre::Light* light_;
+  Ogre::Light *light_;
 };
-
 
 } // end namespace rviz_lighting
 

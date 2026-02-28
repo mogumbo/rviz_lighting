@@ -10,47 +10,45 @@
 
 #ifndef LIGHT_DISPLAY_H
 #define LIGHT_DISPLAY_H
-
-#include <rviz/display.h>
+// clang-format off
+#include <OgreVector.h>
 #include <OgreQuaternion.h>
-#include <OgreVector3.h>
+#include <rviz_common/display.hpp>
+// clang-format on
 
-
-namespace Ogre
-{
+namespace Ogre {
 class SceneNode;
 }
 
-namespace rviz
-{
+namespace rviz_common {
+namespace properties {
 class ColorProperty;
 class EnumProperty;
 class FloatProperty;
 class TfFrameProperty;
 class VectorProperty;
-}
+} // namespace properties
+} // namespace rviz_common
 
-
-namespace rviz_lighting
-{
-
+namespace rviz_lighting {
 
 class LightVisual;
 
 // This class represents a light in the scene
 /**
  * \class LightDisplay
- * \brief This class represents a light in the scene (directional, point, or spot light)
+ * \brief This class represents a light in the scene (directional, point, or
+ * spot light)
  */
-class LightDisplay : public rviz::Display
-{
-Q_OBJECT
+class LightDisplay : public rviz_common::Display {
+  Q_OBJECT
 public:
   // RViz requires plugins to use default constructor with no arguments
   LightDisplay();
   virtual ~LightDisplay();
 
-  /** @brief Update position and direction of light (necessary if it is attached to a moving tf frame) */
+  /** @brief Update position and direction of light (necessary if it is attached
+   * to a moving tf frame) */
   virtual void update(float wall_dt, float ros_dt);
 
 protected:
@@ -73,22 +71,21 @@ private Q_SLOTS:
 
 private:
   // Wrapper around an Ogre::Light and anything else that affects the Ogre scene
-  boost::shared_ptr<LightVisual> visual_;
+  LightVisual *visual_;
 
   // User-editable property variables
-  rviz::TfFrameProperty* frame_property_;
-  rviz::EnumProperty* light_type_property_;
-  rviz::ColorProperty* diffuse_property_;
-  rviz::ColorProperty* specular_property_;
-  rviz::VectorProperty* direction_property_;
-  rviz::VectorProperty* position_property_;
-  rviz::FloatProperty* outer_angle_property_;
-  rviz::FloatProperty* falloff_property_;
+  rviz_common::properties::TfFrameProperty *frame_property_;
+  rviz_common::properties::EnumProperty *light_type_property_;
+  rviz_common::properties::ColorProperty *diffuse_property_;
+  rviz_common::properties::ColorProperty *specular_property_;
+  rviz_common::properties::VectorProperty *direction_property_;
+  rviz_common::properties::VectorProperty *position_property_;
+  rviz_common::properties::FloatProperty *outer_angle_property_;
+  rviz_common::properties::FloatProperty *falloff_property_;
 
   Ogre::Quaternion frame_orientation_;
   Ogre::Vector3 frame_position_;
 };
-
 
 } // end namespace rviz_lighting
 
