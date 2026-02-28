@@ -24,8 +24,6 @@ LightVisual::LightVisual(Ogre::SceneManager *scene_manager = nullptr,
     // Generate a unique name to avoid Ogre duplicate resource crash
     static int light_counter = 0;
     std::string light_name = "RvizLight_" + std::to_string(light_counter++);
-
-    printf("DEBUG: Creating light: %s\n", light_name.c_str());
     light_ = scene_manager_->createLight(light_name);
   }
 }
